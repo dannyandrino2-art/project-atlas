@@ -1,0 +1,4 @@
+import { createServerClient, type CookieOptions } from '@supabase/ssr'; import { NextResponse, type NextRequest } from 'next/server';
+type CookieItem = { name: string; value: string; options: CookieOptions };
+export async function middleware(request: NextRequest) { let response=NextResponse.next({request}); if(!process.env.NEXT_PUBLIC_SUPABASE_URL) return response; const supabase=createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{cookies:{getAll:()=>request.cookies.getAll(),setAll:(items:CookieItem[])=>items.forEach(({name,value,options})=>{request.cookies.set(name,value);response.cookies.set(name,value,options)})}}); await supabase.auth.getUser(); return response; }
+export const config={matcher:['/customer/:path*','/washer/:path*','/admin/:path*','/auth/callback']};
